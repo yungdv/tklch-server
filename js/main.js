@@ -532,10 +532,13 @@
       const ageNum     = parseInt(age.value, 10);
       const ageOk      = !isNaN(ageNum) && ageNum >= 6 && ageNum <= 99;
       const capOk      = capInput && parseInt(capInput.value, 10) === capA + capB;
+      const sourceEl   = document.getElementById('fSource');
+      const sourceVal  = sourceEl ? sourceEl.value.trim() : '';
+      const sourceOk   = sourceVal.length > 0 && sourceVal.length <= 200;
 
-      setErr(nick, !nickOk); setErr(about, !aboutOk); setErr(age, !ageOk);
+      setErr(nick, !nickOk); setErr(about, !aboutOk); setErr(age, !ageOk); setErr(sourceEl, !sourceOk);
 
-      if (!nickOk || !aboutOk || !ageOk) { showErr('Проверь подсвеченные поля.'); return; }
+      if (!nickOk || !aboutOk || !ageOk || !sourceOk) { showErr('Проверь подсвеченные поля.'); return; }
       if (!capOk) { showErr('Неверный ответ на пример.'); return; }
       if (!agree.checked) { showErr('Нужно подтвердить правила.'); return; }
       const pdAgree = document.getElementById('pdAgree');
@@ -547,6 +550,7 @@
         age: ageNum,
         friend: document.getElementById('fFriend').value.trim(),
         contact: document.getElementById('fContact') ? document.getElementById('fContact').value.trim() : '',
+        source: sourceVal,
         _gotcha: gotcha ? gotcha.value : '',
         _ca: capA, _cb: capB, _cr: capInput ? parseInt(capInput.value, 10) : NaN
       };
