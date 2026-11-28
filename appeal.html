@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Заявка на whitelist | TKLCH Vanilla</title>
-<meta name="description" content="Подать заявку на whitelist сервера TKLCH Vanilla. Заполни анкету — админы рассмотрят и добавят тебя на сервер.">
+<title>Набор игроков | TKLCH</title>
+<meta name="description" content="Статус набора игроков в Minecraft-сообщество TKLCH и новости нового сезона.">
 <meta name="robots" content="noindex, follow">
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=15">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=23">
 </head>
 <body class="page-appeal">
 
@@ -22,14 +22,12 @@
       <span class="brand__name">TKLCH<b>.</b></span>
     </a>
     <nav class="nav__links" id="navLinks" aria-label="Основная навигация">
-      <a href="index.html#about">О сервере</a>
-      <a href="index.html#join">Как начать</a>
+      <a href="index.html#about">Серверы</a>
       <a href="index.html#gallery">Галерея</a>
-      <a href="appeal.html" aria-current="page">Заявка</a>
       <a href="rules.html">Правила</a>
     </nav>
     <div class="nav__right">
-            <a href="appeal.html" class="mc-btn mc-btn--sm">Подать заявку</a>
+            <a class="nav__status" href="appeal.html" data-recruitment-status>Набор закрыт</a>
       <button class="burger" id="burger" type="button" aria-label="Меню" aria-controls="navLinks" aria-expanded="false"><span></span><span></span></button>
     </div>
   </div>
@@ -41,12 +39,13 @@
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       На главную
     </a>
-    <h1 class="appeal-hero__title">Заявка на whitelist</h1>
-    <p class="appeal-hero__lead">Сервер приватный — чтобы зайти, заполни эту короткую анкету.</p>
+    <h1 class="appeal-hero__title" id="appealTitle">Набор временно закрыт</h1>
+    <p class="appeal-hero__lead" data-admission-open hidden>Заполни анкету, чтобы подать заявку на whitelist.</p>
+    <p class="appeal-hero__lead" data-admission-closed>Второй сезон завершён. О начале нового набора мы сообщим в <a class="text-link" href="https://t.me/tklch1" target="_blank" rel="noopener">Telegram стримера</a>.</p>
   </div>
 </section>
 
-<section class="section appeal-section">
+<section class="section appeal-section" data-admission-open hidden>
   <div class="wrap">
     <div class="appeal-card reveal">
 
@@ -56,7 +55,7 @@
           <label class="field">
             <span class="field__label">Никнейм в Minecraft <b>*</b></span>
             <div class="nick-row">
-              <img class="nick-avatar" id="nickAvatar" src="" alt="">
+              <img class="nick-avatar" id="nickAvatar" alt="">
               <input type="text" name="nick" id="fNick" placeholder="Твой ник в Java‑версии" autocomplete="off" maxlength="16">
             </div>
             <span class="field__hint">Латиница, цифры и _</span>
@@ -144,9 +143,9 @@
 
           <p class="appeal-err" id="appealErr" hidden></p>
 
-          <button type="submit" class="mc-btn mc-btn--big appeal-submit" id="appealSubmit">
+          <button type="submit" class="mc-btn mc-btn--big appeal-submit" id="appealSubmit" disabled>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-            Отправить заявку
+              <span>Приём заявок закрыт</span>
           </button>
         </form>
       </div>
@@ -183,7 +182,7 @@
         <a class="footer__soc" href="https://discord.gg/NDVgkJYTrK" target="_blank" rel="noopener" aria-label="Discord">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.3.5a18 18 0 0 1 4.3 1.4 16.6 16.6 0 0 0-14.8 0A18 18 0 0 1 8.9 3.5L8.6 3a19.8 19.8 0 0 0-4.9 1.4C.5 9 .1 13.6.3 18.1a19.9 19.9 0 0 0 6 3l.8-1.3a13 13 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.8 0l.5.4a13 13 0 0 1-2 1l.8 1.3a19.9 19.9 0 0 0 6-3c.3-5.2-.5-9.8-3.4-13.7ZM8.5 15.3c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Zm7 0c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Z"/></svg>
         </a>
-        <a class="footer__soc" href="https://t.me/tklch1/574" target="_blank" rel="noopener" aria-label="Telegram">
+        <a class="footer__soc" href="https://t.me/tklch1" target="_blank" rel="noopener" aria-label="Telegram">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M21.9 4.3 18.6 20c-.2 1.1-.9 1.3-1.8.8l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6 13.4l-4.8-1.5c-1-.3-1-1 .2-1.5l18.8-7.2c.9-.3 1.6.2 1.7 1.1Z"/></svg>
         </a>
         <a class="footer__soc" href="https://twitch.tv/tklch_" target="_blank" rel="noopener" aria-label="Twitch">
@@ -196,28 +195,26 @@
     </div>
     <div class="footer__col">
       <h4>Навигация</h4>
-      <a href="index.html#about">О сервере</a>
+      <a href="index.html#about">Серверы</a>
       <a href="index.html#gallery">Галерея</a>
-      <a href="index.html#join">Как начать</a>
       <a href="appeal.html">Заявка на whitelist</a>
       <a href="rules.html">Правила</a>
     </div>
     <div class="footer__col">
       <h4>Сообщество</h4>
       <a href="https://discord.gg/NDVgkJYTrK" target="_blank" rel="noopener">Discord</a>
-      <a href="https://t.me/tklch1/574" target="_blank" rel="noopener">Telegram</a>
+      <a href="https://t.me/tklch1" target="_blank" rel="noopener">Telegram</a>
       <a href="https://twitch.tv/tklch_" target="_blank" rel="noopener">Twitch</a>
       <a href="https://t.me/+X7nzIsQjGr85MTEy" target="_blank" rel="noopener">Чат игроков</a>
       <a href="https://t.me/DAILKAT" target="_blank" rel="noopener">Админ проекта</a>
     </div>
   </div>
   <div class="wrap footer__bottom">
-    <p class="footer__ip">IP: <b>tklch.xyz</b></p>
     <p class="footer__copy">© 2026 credits: yungdv. Не является официальным продуктом Mojang Studios.</p>
   </div>
 </footer>
 
-<script src="js/main.js?v=15"></script>
+<script src="js/main.js?v=22"></script>
 <!-- Yandex.Metrika counter -->
 <script type="text/javascript">
     (function(m,e,t,r,i,k,a){

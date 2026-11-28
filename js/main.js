@@ -1,6 +1,26 @@
 (function () {
   'use strict';
 
+  const project = {
+    recruitmentOpen: false,
+    servers: { vanilla: 'planned', modded: 'planned' }
+  };
+  const serverLabels = { planned: 'Планируется', online: 'Открыт', closed: 'Закрыт' };
+  document.querySelectorAll('[data-server-state]').forEach(label => {
+    const state = project.servers[label.dataset.serverState];
+    label.textContent = serverLabels[state] ?? serverLabels.planned;
+    label.closest('.server-card').dataset.state = state;
+  });
+  document.querySelectorAll('[data-recruitment-status]').forEach(label => {
+    label.textContent = project.recruitmentOpen ? 'Набор открыт' : 'Набор закрыт';
+  });
+  document.querySelectorAll('[data-admission-open]').forEach(element => {
+    element.hidden = !project.recruitmentOpen;
+  });
+  document.querySelectorAll('[data-admission-closed]').forEach(element => {
+    element.hidden = project.recruitmentOpen;
+  });
+
   const SERVER_IP = 'tklch.xyz';
   const STATUS_HOST = 'tklch.xyz';
   const TWITCH_USER = 'tklch_';
@@ -12,6 +32,7 @@
 
   // Реальный ID сервера Discord из твоей ссылки discord.gg/ajmHTSqC7
   const DISCORD_GUILD_ID = '1283459988966035496';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   const mobileMenu = window.matchMedia('(max-width: 760px)');
 
@@ -24,6 +45,12 @@
 
   const nav = document.getElementById('nav');
   if (nav) {
+    const updateNavHeight = () => {
+      document.documentElement.style.setProperty('--nav-height', nav.getBoundingClientRect().height + 'px');
+    };
+    updateNavHeight();
+    if ('ResizeObserver' in window) new ResizeObserver(updateNavHeight).observe(nav);
+    else window.addEventListener('resize', updateNavHeight, { passive: true });
     const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 30);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -100,7 +127,7 @@
     showToast(copied ? 'IP скопирован' : 'Не удалось скопировать IP', !copied);
   }
 
-  document.getElementById('copyBtn')?.addEventListener('click', copyIP);
+  if (project.servers.vanilla === 'online') document.getElementById('copyBtn')?.addEventListener('click', copyIP);
 
   function animateNumber(el, to) {
     if (!el) return;
@@ -211,13 +238,13 @@
     }
   }
 
-  if (onlineEl) {
+  if (project.servers.vanilla === 'online' && onlineEl) {
     fetchStatus();
     setInterval(fetchStatus, 5 * 60 * 1000);
   }
 
   const wipeEl = document.getElementById('wipeDays');
-  if (wipeEl) {
+  if (project.servers.vanilla === 'online' && wipeEl) {
     const wipe = new Date(WIPE_DATE + 'T00:00:00');
     const days = Math.max(0, Math.floor((Date.now() - wipe.getTime()) / 86400000));
     animateNumber(wipeEl, days);
@@ -261,7 +288,7 @@
     const start = window.scrollY;
     const end = Math.max(0, Math.min(top, document.documentElement.scrollHeight - window.innerHeight));
     const distance = end - start;
-    if (Math.abs(distance) < 2) {
+    if (reducedMotion.matches || Math.abs(distance) < 2) {
       window.scrollTo({ top: end, behavior: 'instant' });
       return;
     }
@@ -278,6 +305,9 @@
   window.addEventListener('wheel', cancelScroll, { passive: true });
   window.addEventListener('touchstart', cancelScroll, { passive: true });
   window.addEventListener('popstate', cancelScroll);
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) cancelScroll();
+  });
   document.addEventListener('keydown', event => {
     if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Tab'].includes(event.key)) cancelScroll();
   });
@@ -287,7 +317,7 @@
     brand.addEventListener('click', event => {
       if (!isPlainClick(event) || !homeHero) return;
       event.preventDefault();
-      animateBrand(brand);
+      if (!reducedMotion.matches) animateBrand(brand);
       rememberAnchor('');
       moveTo(0);
     });
@@ -303,7 +333,8 @@
       if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
       target.focus({ preventScroll: true });
       const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      moveTo(window.scrollY + target.getBoundingClientRect().top - padding);
+      const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      moveTo(window.scrollY + target.getBoundingClientRect().top - padding - margin);
     });
   });
 
@@ -321,7 +352,7 @@
       navLinks.setAttribute('data-indicator', '');
     }
     navLinks.addEventListener('pointerover', event => {
-      if (!finePointer.matches || event.pointerType === 'touch') return;
+      if (reducedMotion.matches || !finePointer.matches || event.pointerType === 'touch') return;
       hoveredLink = event.target.closest('a');
       positionNavIndicator();
     });
@@ -368,11 +399,13 @@
       faqItems.forEach(other => {
         other.classList.remove('open');
         const oa = other.querySelector('.faq__a');
-        if (oa) oa.style.maxHeight = null;
+        other.querySelector('.faq__q')?.setAttribute('aria-expanded', 'false');
+        if (oa) oa.inert = true;
       });
       if (!isOpen) {
         item.classList.add('open');
-        a.style.maxHeight = a.scrollHeight + 'px';
+        q.setAttribute('aria-expanded', 'true');
+        a.inert = false;
       }
     });
   });
@@ -406,8 +439,9 @@
 
   // The button and its label use separate springs, as in DesignBookmark's Magnetic Button.
   document.querySelectorAll('.magnetic').forEach(field => {
-    const button = field.querySelector('.mc-btn');
-    const label = button.querySelector('.magnetic__label');
+    const button = field.querySelector('.mc-btn, .nav__status');
+    const label = button?.querySelector('.magnetic__label');
+    if (!label) return;
     const x = spring(0, 170, 24);
     const y = spring(0, 170, 24);
     const labelX = spring(0, 220, 25);
@@ -442,7 +476,7 @@
       frame = requestAnimationFrame(animateButton);
     }
     field.addEventListener('pointermove', event => {
-      if (!finePointer.matches || event.pointerType === 'touch') return;
+      if (reducedMotion.matches || !finePointer.matches || event.pointerType === 'touch') return;
       const bounds = field.getBoundingClientRect();
       const horizontal = pointerFraction(event.clientX, bounds.left, bounds.width);
       const vertical = pointerFraction(event.clientY, bounds.top, bounds.height);
@@ -460,7 +494,7 @@
       updateButton();
     });
     button.addEventListener('pointerdown', event => {
-      if (!finePointer.matches || event.pointerType === 'touch' || event.button !== 0) return;
+      if (reducedMotion.matches || !finePointer.matches || event.pointerType === 'touch' || event.button !== 0) return;
       pressed = true;
       updateButton();
     });
@@ -472,11 +506,26 @@
     window.addEventListener('pointerup', releaseButton);
     window.addEventListener('pointercancel', releaseButton);
     window.addEventListener('blur', releaseButton);
+    reducedMotion.addEventListener('change', () => {
+      if (!reducedMotion.matches) return;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      pressed = hovered = false;
+      for (const axis of axes) {
+        axis.target = axis.value = axis === scale ? 1 : 0;
+        axis.velocity = 0;
+      }
+      button.style.removeProperty('translate');
+      button.style.removeProperty('scale');
+      label.style.removeProperty('translate');
+    });
   });
 
   const ticket = document.getElementById('mascotTicket');
   if (ticket && homeHero) {
     const stage = ticket.closest('.hero__float');
+    const glints = ticket.querySelectorAll('.polaroid__glint');
+    const shadow = stage.querySelector('.polaroid__shadow');
     const background = homeHero.querySelector('.hero__bg');
     const layers = Array.from(ticket.querySelectorAll('[data-depth]'), element => ({
       element, depth: Number(element.dataset.depth)
@@ -487,9 +536,10 @@
     const yaw = spring(0, 220, 18);
     const flip = spring(0, 170, 15);
     const lift = spring(1, 300, 18);
+    const shine = spring(0, 170, 24);
     const sceneX = spring(0, 220, 18);
     const sceneY = spring(0, 220, 18);
-    const springs = [pitch, yaw, flip, lift, sceneX, sceneY];
+    const springs = [pitch, yaw, flip, lift, shine, sceneX, sceneY];
     let frame = 0;
     let lastTime = 0;
     let clock = 0;
@@ -524,6 +574,7 @@
       sceneX.target = -bx * backgroundRange + Math.sin(clock * .41) * 4;
       sceneY.target = -by * backgroundRange * .55 + Math.cos(clock * .32) * 3;
 
+      shine.target = hovering ? clamp(.24 + (x - y) * .16, .07, .43) : 0;
       stepSprings(springs, elapsed);
       const px = yaw.value / tilt;
       const py = -pitch.value / tilt;
@@ -531,12 +582,21 @@
       for (const { element, depth: layerDepth } of layers) {
         element.style.translate = (px * depth * layerDepth) + 'px ' + (py * depth * layerDepth) + 'px';
       }
+      glints.forEach((glint, index) => {
+        const horizontal = index === 0 ? px : -px;
+        glint.style.translate = (horizontal * 50) + 'px ' + (py * 36) + 'px';
+        glint.style.opacity = shine.value * (index === 0 ? 1 : .65);
+      });
+      if (shadow) {
+        shadow.style.translate = (-px * 15) + 'px ' + (17 - py * 12) + 'px';
+        shadow.style.scale = String(.96 + (lift.value - 1) * 1.5);
+      }
       background.style.translate = sceneX.value + 'px ' + sceneY.value + 'px';
       frame = requestAnimationFrame(animateTicket);
     }
 
     function syncTicket() {
-      if (visible && !document.hidden) {
+      if (visible && !document.hidden && !reducedMotion.matches) {
         if (!frame) {
           lastTime = performance.now();
           frame = requestAnimationFrame(animateTicket);
@@ -547,9 +607,29 @@
       frame = 0;
     }
 
+    function syncMotionPreference() {
+      if (reducedMotion.matches) {
+        hovering = false;
+        ticketPointer = scenePointer = null;
+        bx = by = 0;
+        for (const axis of [pitch, yaw, sceneX, sceneY, shine]) axis.value = axis.target = axis.velocity = 0;
+        flip.value = flip.target;
+        flip.velocity = 0;
+        lift.value = lift.target = 1;
+        lift.velocity = 0;
+        ticket.style.removeProperty('transform');
+        background.style.removeProperty('translate');
+        for (const { element } of layers) element.style.removeProperty('translate');
+        for (const glint of glints) glint.removeAttribute('style');
+        shadow?.removeAttribute('style');
+      }
+      syncTicket();
+    }
+    reducedMotion.addEventListener('change', syncMotionPreference);
+
     const track = event => ({ x: event.clientX, y: event.clientY });
     stage.addEventListener('pointermove', event => {
-      if (!finePointer.matches || event.pointerType === 'touch') return;
+      if (reducedMotion.matches || !finePointer.matches || event.pointerType === 'touch') return;
       hovering = true;
       ticketPointer = track(event);
     });
@@ -558,24 +638,45 @@
       ticketPointer = null;
     });
     homeHero.addEventListener('pointermove', event => {
-      if (finePointer.matches && event.pointerType !== 'touch') scenePointer = track(event);
+      if (!reducedMotion.matches && finePointer.matches && event.pointerType !== 'touch') scenePointer = track(event);
     });
     homeHero.addEventListener('pointerleave', () => {
       scenePointer = null;
       bx = by = 0;
     });
-    ticket.addEventListener('pointerdown', () => { lift.target = .97; });
+    ticket.addEventListener('pointerdown', event => {
+      if (!reducedMotion.matches && event.button === 0) lift.target = .97;
+    });
     const releaseLift = () => { lift.target = 1; };
     window.addEventListener('pointerup', releaseLift);
     window.addEventListener('pointercancel', releaseLift);
     window.addEventListener('blur', releaseLift);
+    const burst = stage.querySelector('.polaroid__burst');
+    let lastFlip = 0;
+    let consecutiveFlips = 0;
+    burst.addEventListener('animationend', () => stage.classList.remove('is-celebrating'));
+    reducedMotion.addEventListener('change', () => {
+      stage.classList.remove('is-celebrating');
+      consecutiveFlips = 0;
+    });
     ticket.addEventListener('click', () => {
       const flipped = ticket.getAttribute('aria-pressed') !== 'true';
       ticket.setAttribute('aria-pressed', String(flipped));
       if (flipped) ticket.setAttribute('aria-describedby', 'ticketDetails');
       else ticket.removeAttribute('aria-describedby');
       flip.target = flipped ? 180 : 0;
+      if (reducedMotion.matches) {
+        flip.value = flip.target;
+        return;
+      }
       lift.velocity += 1.1;
+      const now = performance.now();
+      consecutiveFlips = now - lastFlip <= 1000 ? consecutiveFlips + 1 : 1;
+      lastFlip = now;
+      if (consecutiveFlips === 3) {
+        consecutiveFlips = 0;
+        stage.classList.add('is-celebrating');
+      }
     });
 
     if ('IntersectionObserver' in window) {
@@ -594,29 +695,49 @@
     syncTicket();
   }
 
-  document.querySelectorAll('.feature, .step, .community__link').forEach(card => {
+  document.querySelectorAll('.feature, .step, .community__link, [data-spring-card]').forEach(card => {
+    const landscape = card.querySelector('.server-card__landscape');
+    const light = card.querySelector('.server-card__light');
+    const isModded = card.classList.contains('server-card--modded');
     const horizontal = spring(0, 220, 18);
     const vertical = spring(0, 220, 18);
-    const axes = [horizontal, vertical];
+    const press = spring(1, 400, 35);
+    const axes = [horizontal, vertical, press];
     let bounds;
     let frame = 0;
     let lastTime;
+
+    function clearCardMotion() {
+      card.style.removeProperty('transform');
+      landscape?.style.removeProperty('translate');
+      light?.style.removeProperty('translate');
+      light?.style.removeProperty('opacity');
+    }
 
     function animateCard(now) {
       stepSprings(axes, (now - lastTime) / 1000);
       lastTime = now;
       if (axes.every(springAtRest)) {
         frame = 0;
-        if (!bounds) {
-          card.style.removeProperty('transform');
-          for (const axis of axes) axis.value = axis.velocity = 0;
+        if (!bounds && press.target === 1) {
+          clearCardMotion();
+          for (const axis of axes) {
+            axis.value = axis.target;
+            axis.velocity = 0;
+          }
           return;
         }
         for (const axis of axes) axis.value = axis.target;
       } else {
         frame = requestAnimationFrame(animateCard);
       }
-      card.style.transform = 'perspective(950px) rotateX(' + (-vertical.value * 2) + 'deg) rotateY(' + (horizontal.value * 2.8) + 'deg)';
+      card.style.transform = 'perspective(950px) rotateX(' + (-vertical.value * 2) + 'deg) rotateY(' + (horizontal.value * 2.8) + 'deg) scale(' + press.value + ')';
+      if (landscape && light) {
+        const depth = isModded ? 13 : 8;
+        landscape.style.translate = (-horizontal.value * depth) + 'px ' + (-vertical.value * depth * .55) + 'px';
+        light.style.translate = (horizontal.value * 86) + 'px ' + (vertical.value * 56) + 'px';
+        light.style.opacity = String(clamp(Math.hypot(horizontal.value, vertical.value) * (isModded ? .5 : .34), 0, .72));
+      }
     }
 
     function startCard() {
@@ -625,19 +746,76 @@
       frame = requestAnimationFrame(animateCard);
     }
     card.addEventListener('pointermove', event => {
-      if (!finePointer.matches || event.pointerType === 'touch') return;
+      if (reducedMotion.matches || !finePointer.matches || event.pointerType === 'touch') return;
       bounds ??= card.getBoundingClientRect();
       horizontal.target = pointerFraction(event.clientX, bounds.left, bounds.width);
       vertical.target = pointerFraction(event.clientY, bounds.top, bounds.height);
       startCard();
     });
-    card.addEventListener('pointerleave', () => {
-      if (!bounds) return;
+    function resetCard() {
+      if (!bounds && press.target === 1) return;
       bounds = null;
       horizontal.target = vertical.target = 0;
+      press.target = 1;
       startCard();
+    }
+    card.addEventListener('pointerleave', resetCard);
+    card.addEventListener('pointercancel', resetCard);
+    reducedMotion.addEventListener('change', () => {
+      if (!reducedMotion.matches) return;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      bounds = null;
+      for (const axis of axes) {
+        axis.target = axis.value = axis === press ? 1 : 0;
+        axis.velocity = 0;
+      }
+      clearCardMotion();
     });
+    if (card.matches('a')) {
+      card.addEventListener('pointerdown', event => {
+        if (reducedMotion.matches || event.button !== 0) return;
+        press.target = .985;
+        startCard();
+      });
+      card.addEventListener('pointerup', () => {
+        press.target = 1;
+        if (!reducedMotion.matches) startCard();
+      });
+    }
   });
+
+  const historyPanel = document.getElementById('projectHistory');
+  if (historyPanel) {
+    const rail = historyPanel.querySelector('.history__steps');
+    const tabs = Array.from(rail.querySelectorAll('[role="tab"]'));
+    const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+    function selectStage(index) {
+      if (tabs[index].getAttribute('aria-selected') === 'true') return;
+      tabs.forEach((tab, i) => {
+        const active = i === index;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        panels[i].hidden = !active;
+      });
+    }
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => selectStage(i));
+      tab.addEventListener('keydown', event => {
+        const target = {
+          ArrowLeft: (i + tabs.length - 1) % tabs.length,
+          ArrowRight: (i + 1) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1
+        }[event.key];
+        if (typeof target !== 'number') return;
+        event.preventDefault();
+        selectStage(target);
+        tabs[target].focus();
+      });
+    });
+    rail.hidden = false;
+  }
 
   const galleryTrack = document.getElementById('galleryTrack');
   if (galleryTrack) {
@@ -649,6 +827,7 @@
     const galleryPrev = document.getElementById('galleryPrev');
     const galleryNext = document.getElementById('galleryNext');
     const galleryExpand = document.getElementById('galleryExpand');
+    const galleryThumbs = document.getElementById('galleryThumbs');
     const lightbox = document.getElementById('lightbox');
     const lbImg = document.getElementById('lbImg');
     const lbCaption = document.getElementById('lbCaption');
@@ -664,6 +843,96 @@
     let lightboxRequest = 0;
     let drag;
     let ignoreDragClick = false;
+
+    const thumbnails = galleryThumbs ? slides.map((slide, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'gallery__thumb';
+      button.setAttribute('aria-label', slide.querySelector('figcaption').textContent);
+      button.setAttribute('aria-controls', 'galleryTrack');
+      const image = document.createElement('img');
+      image.src = slide.querySelector('img').getAttribute('src');
+      image.alt = '';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      button.append(image);
+      button.addEventListener('click', () => scrollToSlide(index, true));
+      return button;
+    }) : [];
+    if (galleryThumbs) {
+      galleryThumbs.append(...thumbnails);
+      galleryThumbs.hidden = false;
+
+      const thumbImages = thumbnails.map(button => button.firstElementChild);
+      const magnifications = thumbnails.map(() => spring(1, 220, 25));
+      let pointerX = null;
+      let layoutDirty = false;
+      let dockFrame = 0;
+      let dockTime;
+
+      function animateDock(now) {
+        dockFrame = 0;
+        if (layoutDirty) {
+          layoutDirty = false;
+          magnifications.forEach((axis, index) => {
+            const { left, width } = thumbnails[index].getBoundingClientRect();
+            const distance = pointerX === null ? Infinity : Math.abs(pointerX - left - width / 2);
+            axis.target = 1 + .15 * Math.max(0, 1 - distance / (width * 1.65)) ** 2;
+          });
+        }
+        stepSprings(magnifications, (now - dockTime) / 1000);
+        const settled = magnifications.every(springAtRest);
+        magnifications.forEach((axis, index) => {
+          if (settled) {
+            axis.value = axis.target;
+            axis.velocity = 0;
+          }
+          thumbImages[index].style.setProperty('--thumb-magnification', axis.value.toFixed(3));
+        });
+        if (!settled) {
+          dockTime = now;
+          dockFrame = requestAnimationFrame(animateDock);
+        }
+      }
+
+      function updateDock(x) {
+        pointerX = x;
+        layoutDirty = true;
+        if (dockFrame) return;
+        dockTime = performance.now();
+        dockFrame = requestAnimationFrame(animateDock);
+      }
+
+      galleryThumbs.addEventListener('pointermove', event => {
+        if (!reducedMotion.matches && finePointer.matches && event.pointerType !== 'touch') updateDock(event.clientX);
+      });
+      galleryThumbs.addEventListener('pointerleave', () => { if (pointerX !== null) updateDock(null); });
+      galleryThumbs.addEventListener('scroll', () => { if (pointerX !== null) updateDock(pointerX); }, { passive: true });
+      function resetDock() {
+        if (!reducedMotion.matches && finePointer.matches) return;
+        cancelAnimationFrame(dockFrame);
+        dockFrame = 0;
+        pointerX = null;
+        magnifications.forEach((axis, index) => {
+          axis.value = axis.target = 1;
+          axis.velocity = 0;
+          thumbImages[index].style.removeProperty('--thumb-magnification');
+        });
+      }
+      reducedMotion.addEventListener('change', resetDock);
+      finePointer.addEventListener('change', resetDock);
+    }
+
+    function selectThumbnail(index) {
+      const thumbnail = thumbnails[index];
+      if (!thumbnail || thumbnail.hasAttribute('aria-current')) return;
+      galleryThumbs.querySelector('[aria-current]')?.removeAttribute('aria-current');
+      thumbnail.setAttribute('aria-current', 'true');
+      const strip = galleryThumbs.getBoundingClientRect();
+      const bounds = thumbnail.getBoundingClientRect();
+      const distance = bounds.left < strip.left ? bounds.left - strip.left : Math.max(0, bounds.right - strip.right);
+      if (distance) galleryThumbs.scrollBy({ left: distance, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    }
 
     function updateControls(index, count, previous, next) {
       count.textContent = (index + 1) + ' / ' + slides.length;
@@ -687,7 +956,7 @@
       galleryTarget = index;
       galleryTrack.classList.add('is-sliding');
       galleryTrack.classList.remove('is-dragging');
-      if (!smooth || Math.abs(distance) < 1) {
+      if (reducedMotion.matches || !smooth || Math.abs(distance) < 1) {
         galleryTrack.scrollTo({ left, behavior: 'instant' });
         stopSlideScroll();
         syncGallery();
@@ -710,7 +979,9 @@
 
     function syncGallery() {
       const step = lastSlide > 0 ? slides[1].offsetLeft : galleryTrack.clientWidth;
+      if (!step) return;
       const index = Math.max(0, Math.min(lastSlide, Math.round(galleryTrack.scrollLeft / step)));
+      if (galleryTarget === null || galleryTarget === index) selectThumbnail(index);
       if (index === galleryIndex) return;
       galleryIndex = index;
       updateControls(index, galleryCount, galleryPrev, galleryNext);
@@ -722,6 +993,7 @@
     galleryTrack.addEventListener('scroll', syncGallery, { passive: true });
     galleryTrack.addEventListener('wheel', stopSlideScroll, { passive: true });
     updateControls(0, galleryCount, galleryPrev, galleryNext);
+    selectThumbnail(0);
     galleryControls.hidden = false;
 
     galleryTrack.addEventListener('dragstart', event => event.preventDefault());
@@ -735,6 +1007,9 @@
         y: event.clientY,
         left: galleryTrack.scrollLeft,
         index: galleryIndex,
+        lastX: event.clientX,
+        lastTime: event.timeStamp,
+        velocity: 0,
         active: false
       };
     });
@@ -751,18 +1026,24 @@
         galleryTrack.classList.add('is-dragging');
         drag.active = true;
       }
+      const interval = Math.max(8, event.timeStamp - drag.lastTime);
+      drag.velocity = drag.velocity * .35 + (drag.lastX - event.clientX) / interval * .65;
+      drag.lastTime = event.timeStamp;
+      drag.lastX = event.clientX;
       galleryTrack.scrollLeft = drag.left - deltaX;
     });
 
     function finishDrag(event) {
       if (drag?.id !== event.pointerId) return;
-      const { active, x, index } = drag;
+      const { active, x, index, lastTime, velocity } = drag;
       drag = null;
       if (!active) return;
       ignoreDragClick = true;
       const distance = x - event.clientX;
       const threshold = Math.min(84, galleryTrack.clientWidth * .15);
-      const moved = event.type === 'pointerup' && Math.abs(distance) >= threshold;
+      const flick = !reducedMotion.matches && event.timeStamp - lastTime < 90 &&
+        Math.abs(distance) > 18 && velocity * Math.sign(distance) > .5;
+      const moved = event.type === 'pointerup' && (Math.abs(distance) >= threshold || flick);
       const target = Math.max(0, Math.min(lastSlide, index + (moved ? Math.sign(distance) : 0)));
       scrollToSlide(target, true);
     }
@@ -786,10 +1067,14 @@
       showSlide(targets[event.key]);
     }
     gallery.addEventListener('keydown', event => {
-      handleGalleryKeys(event, galleryTarget ?? galleryIndex, index => {
+      if (event.target.closest('.history')) return;
+      const thumbnail = event.target.closest('.gallery__thumb');
+      const currentIndex = thumbnail ? thumbnails.indexOf(thumbnail) : galleryTarget ?? galleryIndex;
+      handleGalleryKeys(event, currentIndex, index => {
         if (index < 0 || index > lastSlide) return;
         scrollToSlide(index, true);
         if (event.target.closest('.gallery__image')) links[index].focus({ preventScroll: true });
+        if (thumbnail) thumbnails[index].focus({ preventScroll: true });
       });
     });
 
@@ -805,7 +1090,7 @@
         lbCaption.textContent = slides[index].querySelector('figcaption').textContent;
         shownLightboxIndex = index;
       }
-      if (!lightbox.open || index === shownLightboxIndex || typeof lbImg.animate !== 'function') {
+      if (reducedMotion.matches || !lightbox.open || index === shownLightboxIndex || typeof lbImg.animate !== 'function') {
         showImage();
         return;
       }
@@ -824,15 +1109,83 @@
         showImage();
         const timing = { duration: 340, easing: 'cubic-bezier(.23,1,.32,1)' };
         lbImg.animate([{ transform: 'translateX(' + direction * 9 + '%)', opacity: .35 }, { transform: 'none', opacity: 1 }], timing);
+        lbCaption.getAnimations().forEach(animation => animation.cancel());
+        lbCaption.animate([{ opacity: .35, translate: '0 4px' }, { opacity: 1, translate: 'none' }], timing);
         const exit = outgoing.animate([{ opacity: 1 }, { transform: 'translateX(' + direction * -9 + '%)', opacity: 0 }], timing);
         exit.onfinish = () => outgoing.remove();
       });
     }
 
     if (typeof lightbox.showModal === 'function') {
+      const body = lightbox.querySelector('.lightbox__body');
+      let travelingImage;
+      let closing = false;
+      const timing = { duration: 320, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'both' };
+
+      function clearTravel() {
+        travelingImage?.remove();
+        travelingImage = null;
+        body.getAnimations().forEach(animation => animation.cancel());
+        lightbox.classList.remove('is-traveling');
+      }
+
+      function imageBounds(image, naturalWidth, naturalHeight) {
+        const rect = image.getBoundingClientRect();
+        const scale = Math.min(rect.width / naturalWidth, rect.height / naturalHeight);
+        const width = naturalWidth * scale;
+        const height = naturalHeight * scale;
+        return { left: rect.left + (rect.width - width) / 2, top: rect.top + (rect.height - height) / 2, width, height };
+      }
+
+      function travelPhoto(index, reverse = false) {
+        const image = links[index].querySelector('img');
+        if (!image.naturalWidth || !image.naturalHeight) return null;
+        const dimensions = [image.naturalWidth, image.naturalHeight];
+        const thumbnail = imageBounds(image, ...dimensions);
+        const enlarged = imageBounds(lbImg, ...dimensions);
+        if (!thumbnail.width || !enlarged.width || thumbnail.top + thumbnail.height < 90 ||
+            thumbnail.top >= innerHeight - 54 || thumbnail.left + thumbnail.width < 0 || thumbnail.left >= innerWidth) return null;
+        lightbox.classList.add('is-traveling');
+        const photo = new Image();
+        travelingImage = photo;
+        photo.src = image.currentSrc;
+        photo.alt = '';
+        photo.className = 'lightbox__travel-image';
+        for (const [property, value] of Object.entries(enlarged)) photo.style[property] = value + 'px';
+        lightbox.append(photo);
+        const shift = 'translate(' + (thumbnail.left - enlarged.left) + 'px,' + (thumbnail.top - enlarged.top) + 'px) scale(' + thumbnail.width / enlarged.width + ')';
+        const frames = [{ transform: shift, opacity: .84 }, { transform: 'none', opacity: 1 }];
+        const animation = photo.animate(reverse ? frames.reverse() : frames, timing);
+        animation.onfinish = () => {
+          if (travelingImage !== photo) return;
+          if (reverse) lightbox.close();
+          else clearTravel();
+        };
+        return animation;
+      }
+
       function openLightbox(index) {
+        if (lightbox.open) return;
         showLightboxSlide(index);
+        const animate = !reducedMotion.matches && typeof lbImg.animate === 'function';
+        if (animate) lightbox.classList.add('has-image-transition');
         lightbox.showModal();
+        if (animate && !travelPhoto(index)) lightbox.classList.remove('has-image-transition');
+      }
+
+      function closeLightbox(event) {
+        event.preventDefault();
+        if (closing || !lightbox.open) return;
+        if (reducedMotion.matches || travelingImage || typeof lbImg.animate !== 'function') {
+          lightbox.close();
+          return;
+        }
+        closing = true;
+        scrollToSlide(lightboxIndex);
+        lightbox.classList.add('is-closing');
+        const transition = shownLightboxIndex === lightboxIndex && travelPhoto(lightboxIndex, true);
+        const fade = body.animate([{ opacity: 1 }, { opacity: 0 }], timing);
+        if (!transition) fade.onfinish = () => lightbox.close();
       }
       galleryExpand.hidden = false;
       galleryExpand.addEventListener('click', () => openLightbox(galleryIndex));
@@ -843,33 +1196,52 @@
           openLightbox(index);
         });
       });
-      lbPrev.addEventListener('click', () => showLightboxSlide(lightboxIndex - 1));
-      lbNext.addEventListener('click', () => showLightboxSlide(lightboxIndex + 1));
-      lightbox.addEventListener('keydown', event => handleGalleryKeys(event, lightboxIndex, showLightboxSlide));
+      function navigateLightbox(index) {
+        if (closing || index < 0 || index > lastSlide) return;
+        if (travelingImage) clearTravel();
+        showLightboxSlide(index);
+      }
+      lbPrev.addEventListener('click', () => navigateLightbox(lightboxIndex - 1));
+      lbNext.addEventListener('click', () => navigateLightbox(lightboxIndex + 1));
+      lightbox.addEventListener('keydown', event => handleGalleryKeys(event, lightboxIndex, navigateLightbox));
+      lightbox.querySelector('.lightbox__dismiss').addEventListener('submit', closeLightbox);
+      lightbox.addEventListener('cancel', closeLightbox);
       lightbox.addEventListener('click', event => {
-        if (event.target === lightbox) lightbox.close();
+        if (event.target === lightbox) closeLightbox(event);
       });
       lightbox.addEventListener('close', () => {
+        closing = false;
+        clearTravel();
+        lightbox.classList.remove('has-image-transition', 'is-closing');
         lightboxRequest++;
         lbImg.getAnimations().forEach(animation => animation.cancel());
         lbImg.parentElement.querySelector('.lightbox__previous')?.remove();
         scrollToSlide(lightboxIndex);
         links[lightboxIndex].focus({ preventScroll: true });
       });
+      reducedMotion.addEventListener('change', () => {
+        if (!reducedMotion.matches || !lightbox.open) return;
+        if (closing) lightbox.close();
+        else clearTravel();
+      });
     }
   }
 
-  document.querySelectorAll('.rule-section').forEach((s, i) => { s.id = 'r' + (i + 1); });
 
   const reveals = document.querySelectorAll('.reveal');
-  if (reveals.length && 'IntersectionObserver' in window) {
+  if (!reducedMotion.matches && reveals.length && 'IntersectionObserver' in window) {
     const entryObserver = new IntersectionObserver(entries => {
       for (const entry of entries) {
         const item = entry.target;
         if (entry.isIntersecting || entry.boundingClientRect.bottom <= 0) {
           if (entry.isIntersecting && item.classList.contains('is-waiting')) {
             item.classList.add('is-arriving');
-            item.addEventListener('animationend', () => item.classList.remove('is-arriving'), { once: true });
+            function finishArrival(event) {
+              if (event.target !== item) return;
+              item.classList.remove('is-arriving');
+              item.removeEventListener('animationend', finishArrival);
+            }
+            item.addEventListener('animationend', finishArrival);
           }
           item.classList.remove('is-waiting');
           entryObserver.unobserve(item);
@@ -967,11 +1339,17 @@
 
   // ФОРМА ЗАЯВКИ
   const appealForm = document.getElementById('appealForm');
-  if (appealForm) {
+  if (appealForm && !project.recruitmentOpen) {
+    appealForm.addEventListener('submit', event => event.preventDefault());
+  }
+  if (appealForm && project.recruitmentOpen) {
+    document.getElementById('appealTitle').textContent = 'Заявка на whitelist';
     const box   = document.getElementById('appealBox');
     const done  = document.getElementById('appealDone');
     const errEl = document.getElementById('appealErr');
     const btn   = document.getElementById('appealSubmit');
+    btn.disabled = false;
+    btn.querySelector('span').textContent = 'Отправить заявку';
     const about = document.getElementById('fAbout');
     const nickField = document.getElementById('fNick');
     const nickAvatar = document.getElementById('nickAvatar');
@@ -1020,6 +1398,7 @@
 
     appealForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!project.recruitmentOpen || btn.disabled) return;
       hideErr();
       const nick        = document.getElementById('fNick');
       const age         = document.getElementById('fAge');
@@ -1119,7 +1498,7 @@
 
   /* проверка вайтлиста */
   (function () {
-    var W = 'https://frosty-bonus-8a1a.dvtasher1337.workers.dev';
+    if (!project.recruitmentOpen || project.servers.vanilla !== 'online') return;
     var btn = document.getElementById('wlBtn');
     var inp = document.getElementById('wlNick');
     var res = document.getElementById('wlRes');
@@ -1133,7 +1512,7 @@
       }
       btn.disabled = true;
       try {
-        var r = await fetch(W + '?check=' + encodeURIComponent(nick));
+        var r = await fetch(WORKER_URL + '?check=' + encodeURIComponent(nick));
         var j = await r.json();
         res.hidden = false;
         if (j && j.wl) {

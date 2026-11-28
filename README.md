@@ -1,49 +1,40 @@
 <div align="center">
 
-![TKLCH Vanilla — сервер проекта](assets/spawn1.png)
+![Спавн TKLCH на закате](assets/spawn1.png)
 
-# Project server
+# TKLCH
 
-**Сайт для сервера Minecraft 26.2**
+**Сайт Minecraft-сообщества TKLCH**
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-26.2-5b8c3a?style=for-the-badge&logo=minecraft&logoColor=white)](https://www.minecraft.net)
-[![Loader](https://img.shields.io/badge/Loader-Fabric-d64545?style=for-the-badge)](https://fabricmc.net)
-[![Mode](https://img.shields.io/badge/Mode-PvE%20%C2%B7%20Vanilla+-8b5cf6?style=for-the-badge)](#)
-[![Status](https://img.shields.io/badge/Status-Online-22c55e?style=for-the-badge)](#)
-
-🌐 **Сайт проекта:** [site.tklch.xyz](https://site.tklch.xyz)
+[Сайт проекта](https://site.tklch.xyz/) · [Новости в Telegram](https://t.me/tklch1)
 
 </div>
 
----
+Второй ванильный сезон завершён. В межсезонье сайт показывает планы двух серверов и архив построек обоих сезонов. Проект работает на HTML, CSS и JavaScript и размещается на GitHub Pages.
 
-## ️ О самом сайте
+## Запуск локально
 
-Это статический сайт‑лендинг проекта, собранный **на чистом HTML / CSS / JavaScript** — без фреймворков и сборщиков.
+Открой папку через Live Server или запусти `python -m http.server 4193` из корня репозитория. Открой [локальный сайт](http://localhost:4193/). HTTP нужен для проверки формы, API браузера и встраиваемых компонентов.
 
-Что умеет:
+## Набор игроков и статусы серверов
 
--  **Живой статус сервера** — онлайн, слоты и ники игроков тянутся в реальном времени через публичный API [`mcstatus.io`](https://mcstatus.io) (с фолбэком через CORS‑прокси, чтобы работало отовсюду)
-- **Twitch‑детект эфира без API‑ключа** — честно определяет по наличию preview‑картинки на CDN Twitch; по клику открывает официальный плеер в модалке
-- **Галерея построек** с ручным листанием, полноэкранным просмотром и ленивой загрузкой
-- **Отдельная страница правил**  в едином стиле
-- Адаптивная главная с параллаксом фона и двусторонним полароидом по мотивам [Parallax Ticket](https://designbookmark.com/motion#db-parallax-ticket)
-- Встроенный чат Twitch и магнитные кнопки заявки по мотивам [Magnetic Button](https://designbookmark.com/motion#db-magnetic-button)
-- **SEO‑обвязка** — мета‑теги, Open Graph, schema.org (JSON‑LD), `sitemap.xml`, `robots.txt`
+Настройки находятся в объекте `project` в начале `js/main.js`.
 
----
+Сейчас `recruitmentOpen: false`, оба сервера имеют статус `planned`.
 
-## 🚀 Запуск локально
+1. Чтобы открыть набор, включи приём в Cloudflare Worker и выставь `recruitmentOpen: true` в `js/main.js`. Флаг открывает существующую форму в `appeal.html` и подключает валидацию и отправку. Исходники Worker находятся вне этого репозитория.
+2. Статусы `servers.vanilla` и `servers.modded` задаются независимо. `planned` означает «Планируется», `online` — «Открыт», `closed` — «Закрыт». Это редакционные статусы карточек, они не опрашивают игровые серверы.
+3. Перед публикацией проверь надписи в шапке, FAQ и на странице заявки. При открытии набора актуализируй сезонные сообщения и SEO-описание главной. Обнови версию в подключении `js/main.js?v=…` на всех страницах, которые его используют.
+4. Чтобы закрыть набор, отключи приём в Worker и верни `recruitmentOpen: false`. Настройка на сайте скрывает форму и блокирует отправку из неё. Серверное отклонение запросов отвечает за закрытие приёма в самом Worker.
 
-1. Склонируй репозиторий:
-   ```bash
-   git clone https://github.com/yungdv/tklch-site.git
-   cd tklch-site
-   ```
-2. Открой папку в **VS Code** и запусти через расширение **Live Server** (ПКМ по `index.html` → *Open with Live Server*), либо просто открой `index.html` в браузере.
+## Публикация
 
----
+Сайт статический и запускается без сборки. Точка входа GitHub Pages — `index.html` в корне источника публикации. Домен `site.tklch.xyz` задан в `CNAME`. `robots.txt` указывает на `sitemap.xml`. Страница заявки исключена из индексации через `noindex`.
 
-## 🙏 Credits
+## Компоненты
+
+- Галерея поддерживает быстрый выбор миниатюрой, перелистывание, перетаскивание, клавиатуру и полноэкранный просмотр.
+- Полароид и кнопка используют пружинную анимацию по мотивам [Parallax Ticket](https://designbookmark.com/motion#db-parallax-ticket) и [Magnetic Button](https://designbookmark.com/motion#db-magnetic-button).
+- Сайт показывает статус Twitch и открывает его плеер в диалоге.
 
 **yungdv** · [github.com/yungdv](https://github.com/yungdv)
