@@ -173,6 +173,7 @@
     box-shadow:0 0 12px rgba(163,116,245,.42);
   }
   .hero__title{
+    display:block;
     font-family:'Unbounded',sans-serif;
     font-size:clamp(57px,8.5vw,122px);
     font-weight:800;
@@ -191,7 +192,7 @@
     background-image:linear-gradient(106deg,#b394fa 8%,#b5b8ff 37%,#a396f3 72%,#90c3f7);
   }
   .hero__lead{max-width:460px;color:#ded9e9;font-size:17px;font-weight:600;text-wrap:balance}
-  .hero__subtitle{font:600 clamp(17px,1.8vw,24px)/1.35 'Unbounded',sans-serif;margin-bottom:8px}
+  .hero__subtitle{display:block;font:600 clamp(17px,1.8vw,24px)/1.35 'Unbounded',sans-serif;margin-bottom:8px}
   .hero__actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin-top:24px}
   .hero__apply{min-height:48px;padding:12px 18px;gap:12px;line-height:1.3}
   .hero__apply svg{flex:none;transition:transform .18s cubic-bezier(.23,1,.32,1)}

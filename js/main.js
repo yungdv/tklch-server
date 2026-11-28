@@ -175,10 +175,14 @@
     return null;
   }
 
+  function readCount(value) {
+    return Number.isSafeInteger(value) && value >= 0 ? value : null;
+  }
+
   function renderPlayers(players, online) {
     const names = Array.isArray(players) ? players
       .map(player => typeof player === 'string' ? player : player?.name_clean || player?.name)
-      .filter(name => typeof name === 'string' && name.trim())
+      .filter(name => typeof name === 'string' && /^[a-zA-Z0-9_]{3,16}$/.test(name.trim()))
       .map(name => name.trim())
       .slice(0, NAMES_LIMIT) : [];
     const extra = Math.max(0, online - names.length);
@@ -224,8 +228,8 @@
       statusDot.className = 'dot dot--green';
       statusText.hidden = true;
       playerCount.hidden = false;
-      const online = d.players?.online ?? 0;
-      const maximum = d.players?.max ?? 0;
+      const online = readCount(d.players?.online) ?? 0;
+      const maximum = readCount(d.players?.max) ?? 0;
       onlineEl.textContent = online;
       maxEl.textContent = maximum;
       if (heroOnline && heroPlayerCount) {
@@ -660,6 +664,7 @@
       consecutiveFlips = 0;
     });
     ticket.addEventListener('click', () => {
+      window.tklchGoal?.('polaroid_flip');
       const flipped = ticket.getAttribute('aria-pressed') !== 'true';
       ticket.setAttribute('aria-pressed', String(flipped));
       if (flipped) ticket.setAttribute('aria-describedby', 'ticketDetails');
@@ -1170,6 +1175,7 @@
         const animate = !reducedMotion.matches && typeof lbImg.animate === 'function';
         if (animate) lightbox.classList.add('has-image-transition');
         lightbox.showModal();
+        window.tklchGoal?.('gallery_fullscreen');
         if (animate && !travelPhoto(index)) lightbox.classList.remove('has-image-transition');
       }
 
@@ -1331,9 +1337,14 @@
       }
     });
 
-    checkTwitch();
+    let streamVisible = !('IntersectionObserver' in window);
+    if (streamVisible) checkTwitch();
+    else new IntersectionObserver(([entry]) => {
+      streamVisible = entry.isIntersecting;
+      if (streamVisible && twitchCard.dataset.state === 'loading') checkTwitch();
+    }, { rootMargin: '200px' }).observe(twitchCard);
     setInterval(() => {
-      if (!document.hidden) checkTwitch();
+      if (streamVisible && !document.hidden) checkTwitch();
     }, 5 * 60 * 1000);
   }
 
@@ -1343,6 +1354,13 @@
     appealForm.addEventListener('submit', event => event.preventDefault());
   }
   if (appealForm && project.recruitmentOpen) {
+    const trackApplicationStart = event => {
+      if (event.target.matches('input:not([type="hidden"]), textarea, select')) {
+        window.tklchGoal?.('application_start', true);
+      }
+    };
+    appealForm.addEventListener('focusin', trackApplicationStart);
+    appealForm.addEventListener('input', trackApplicationStart);
     document.getElementById('appealTitle').textContent = 'Заявка на whitelist';
     const box   = document.getElementById('appealBox');
     const done  = document.getElementById('appealDone');
@@ -1439,8 +1457,11 @@
       if (alreadySent(data.nick)) { showErr('Заявка уже отправлена недавно.'); return; }
 
       btn.disabled = true;
-      const orig = btn.innerHTML;
-      btn.innerHTML = '<span class="spinner" style="width:18px;height:18px;border-width:2.5px"></span> Отправляем…';
+      const originalContent = Array.from(btn.childNodes);
+      const spinner = document.createElement('span');
+      spinner.className = 'spinner';
+      spinner.style.cssText = 'width:18px;height:18px;border-width:2.5px';
+      btn.replaceChildren(spinner, ' Отправляем…');
 
       try {
         if (SEND_MODE === 'telegram') {
@@ -1453,8 +1474,9 @@
             else if (code === 'captcha' || code === 'invalid') showErr('Ошибка проверки.');
             else if (code === 'flood') showErr('Подожди минуту.');
             else showErr('Ошибка отправки.');
-            btn.disabled = false; btn.innerHTML = orig; return;
+            btn.disabled = false; btn.replaceChildren(...originalContent); return;
           }
+          window.tklchGoal?.('application_success', true);
         } else {
           await new Promise(res => setTimeout(res, 700));
         }
@@ -1462,7 +1484,7 @@
         finish();
       } catch (err) {
         showErr('Не удалось отправить.');
-        btn.disabled = false; btn.innerHTML = orig;
+        btn.disabled = false; btn.replaceChildren(...originalContent);
       }
     });
 
@@ -1482,8 +1504,13 @@
       const response = await fetchWithTimeout(proxyUrl, 5000);
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const data = await response.json();
-      const onlineCount = data.presence_count || 0;
-      discordCountEl.innerHTML = `<span style="color: #4ade80; font-weight: bold;">${onlineCount}</span>`;
+      const onlineCount = readCount(data?.presence_count);
+      if (onlineCount === null) throw new TypeError('Invalid Discord presence count');
+      const count = document.createElement('span');
+      count.style.color = '#4ade80';
+      count.style.fontWeight = 'bold';
+      count.textContent = String(onlineCount);
+      discordCountEl.replaceChildren(count);
       discordCountEl.title = `${onlineCount} человек онлайн`;
     } catch (e) {
       discordCountEl.textContent = 'N/A';

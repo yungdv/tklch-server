@@ -2,15 +2,17 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com https://yastatic.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://mc-heads.net https://*.mc-heads.net https://static-cdn.jtvnw.net https://mc.yandex.ru https://mc.yandex.com https://yastatic.net; connect-src https://mc.yandex.ru https://mc.yandex.com https://yastatic.net https://api.mcstatus.io https://api.allorigins.win https://corsproxy.io https://decapi.me https://frosty-bonus-8a1a.dvtasher1337.workers.dev; frame-src https://player.twitch.tv https://www.twitch.tv https://mc.yandex.ru https://mc.yandex.com; form-action 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TKLCH — Minecraft-сообщество</title>
-<meta name="description" content="Второй сезон TKLCH завершён. Готовим два сервера Minecraft: ванильный и модовый. Новости о запуске в Telegram.">
+<link rel="preload" as="image" href="assets/background.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/dog.jpg" media="(max-width: 760px)">
+<title>TKLCH — серверы Minecraft стримера tklch_</title>
+<meta name="description" content="Minecraft-сообщество стримера tklch_. Второй сезон завершён. Готовим ванильный и модовый серверы. Анонсы нового сезона в Telegram.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://site.tklch.xyz/">
 <meta property="og:locale" content="ru_RU">
-<meta property="og:title" content="TKLCH — Minecraft-сообщество">
-<meta property="og:description" content="Второй сезон TKLCH завершён. Готовим два сервера Minecraft: ванильный и модовый. Новости о запуске в Telegram.">
+<meta property="og:title" content="TKLCH — серверы Minecraft стримера tklch_">
+<meta property="og:description" content="Minecraft-сообщество стримера tklch_. Второй сезон завершён. Готовим ванильный и модовый серверы. Анонсы нового сезона в Telegram.">
 <meta property="og:image" content="https://site.tklch.xyz/assets/spawn1.png">
 <meta property="og:image:alt" content="Спавн TKLCH на закате">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,18 +22,37 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "TKLCH",
-  "url": "https://site.tklch.xyz/",
-  "description": "Второй сезон TKLCH завершён. Готовим два сервера Minecraft: ванильный и модовый. Новости о запуске в Telegram.",
-  "inLanguage": "ru"
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://site.tklch.xyz/#website",
+      "name": "TKLCH",
+      "url": "https://site.tklch.xyz/",
+      "description": "Minecraft-сообщество стримера tklch_. Второй сезон завершён. Готовим ванильный и модовый серверы. Анонсы нового сезона в Telegram.",
+      "inLanguage": "ru",
+      "publisher": {
+        "@id": "https://site.tklch.xyz/#community"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://site.tklch.xyz/#community",
+      "name": "TKLCH",
+      "url": "https://site.tklch.xyz/",
+      "logo": "https://site.tklch.xyz/assets/logo.png",
+      "sameAs": [
+        "https://www.twitch.tv/tklch_",
+        "https://t.me/tklch1"
+      ]
+    }
+  ]
 }
 </script>
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Allura&family=Unbounded:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=23">
+<link rel="stylesheet" href="css/style.css?v=24">
 </head>
 <body>
 
@@ -66,8 +87,9 @@
   <div class="hero__inner">
     <div class="hero__intro">
       <p class="hero__version">Межсезонье</p>
-      <h1 class="hero__title"><span class="hero__title-mask"><span class="hero__name">TKLCH.<span class="hero__name-light" aria-hidden="true">TKLCH.</span></span></span></h1>
-      <p class="hero__subtitle">Minecraft-сообщество</p>
+      <h1><span class="hero__title"><span class="hero__title-mask"><span class="hero__name">TKLCH.<span class="hero__name-light" aria-hidden="true">TKLCH.</span></span></span></span>
+        <span class="hero__subtitle">Minecraft-сообщество</span>
+      </h1>
       <p class="hero__lead">Два сезона позади. Впереди новые миры.</p>
 
       <div class="hero__actions">
@@ -456,6 +478,7 @@
       <a href="#about">Серверы</a>
       <a href="#gallery">Галерея</a>
       <a href="rules.html">Правила</a>
+      <a href="privacy.html">Конфиденциальность</a>
     </nav>
   </div>
   <div class="wrap footer__bottom">
@@ -494,19 +517,8 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="js/main.js?v=22"></script>
-<!-- Yandex.Metrika counter -->
-<script type="text/javascript">
-    (function(m,e,t,r,i,k,a){
-        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-        m[i].l=1*new Date();
-        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=111629696', 'ym');
+<script defer src="js/metrics.js?v=1"></script>
+<script defer src="js/main.js?v=23"></script>
 
-    ym(111629696, 'init', {ssr:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
-</script>
-<noscript><div><img src="https://mc.yandex.ru/watch/111629696" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
-<!-- /Yandex.Metrika counter -->
 </body>
 </html>

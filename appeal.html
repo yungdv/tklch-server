@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com https://yastatic.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://mc-heads.net https://*.mc-heads.net https://static-cdn.jtvnw.net https://mc.yandex.ru https://mc.yandex.com https://yastatic.net; connect-src https://mc.yandex.ru https://mc.yandex.com https://yastatic.net https://api.mcstatus.io https://api.allorigins.win https://corsproxy.io https://decapi.me https://frosty-bonus-8a1a.dvtasher1337.workers.dev; frame-src https://player.twitch.tv https://www.twitch.tv https://mc.yandex.ru https://mc.yandex.com; form-action 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Набор игроков | TKLCH</title>
 <meta name="description" content="Статус набора игроков в Minecraft-сообщество TKLCH и новости нового сезона.">
@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=23">
+<link rel="stylesheet" href="css/style.css?v=24">
 </head>
 <body class="page-appeal">
 
@@ -50,7 +50,7 @@
     <div class="appeal-card reveal">
 
       <div class="appeal-box" id="appealBox">
-        <form class="appeal-form" id="appealForm" novalidate>
+        <form class="appeal-form ym-hide-content ym-disable-keys ym-disable-submit" id="appealForm" novalidate>
 
           <label class="field">
             <span class="field__label">Никнейм в Minecraft <b>*</b></span>
@@ -158,7 +158,7 @@
         <p>Спасибо! Теперь зайди в чат сервера и напиши свой ник — админ увидит заявку и проверит тебя.</p>
         <div class="appeal-done__ip">IP сервера: <b>tklch.xyz</b> — пробуй подключаться, как только одобрят.</div>
         <div class="appeal-done__btns">
-          <a class="mc-btn mc-btn--big" href="https://drive.google.com/file/d/12bbLDeKCppU_nFgizSBc0XH9EP7XhQiV/view?usp=sharing" target="_blank" rel="noopener">
+          <a class="mc-btn mc-btn--big" data-modpack-download href="https://drive.google.com/file/d/12bbLDeKCppU_nFgizSBc0XH9EP7XhQiV/view?usp=sharing" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
             Скачать сборку
           </a>
@@ -214,19 +214,8 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=22"></script>
-<!-- Yandex.Metrika counter -->
-<script type="text/javascript">
-    (function(m,e,t,r,i,k,a){
-        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-        m[i].l=1*new Date();
-        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=111629696', 'ym');
+<script defer src="js/metrics.js?v=1"></script>
+<script defer src="js/main.js?v=23"></script>
 
-    ym(111629696, 'init', {ssr:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
-</script>
-<noscript><div><img src="https://mc.yandex.ru/watch/111629696" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
-<!-- /Yandex.Metrika counter -->
 </body>
 </html>
