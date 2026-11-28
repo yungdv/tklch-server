@@ -443,7 +443,7 @@
 
   // The button and its label use separate springs, as in DesignBookmark's Magnetic Button.
   document.querySelectorAll('.magnetic').forEach(field => {
-    const button = field.querySelector('.mc-btn, .nav__status');
+    const button = field.querySelector('.mc-btn, .nav__status, .author-contact__link');
     const label = button?.querySelector('.magnetic__label');
     if (!label) return;
     const x = spring(0, 170, 24);
@@ -868,6 +868,22 @@
       galleryThumbs.append(...thumbnails);
       galleryThumbs.hidden = false;
 
+      const fixedParts = Array.from(gallery.querySelectorAll('.gallery__head, .history, .gallery__thumbs, .author-contact'));
+      function updateGalleryHeight() {
+        const top = parseFloat(getComputedStyle(gallery).paddingTop);
+        const reserved = fixedParts.reduce((height, part) => {
+          const style = getComputedStyle(part);
+          return height + part.offsetHeight + parseFloat(style.marginTop) + parseFloat(style.marginBottom);
+        }, top + 14);
+        gallery.style.setProperty('--gallery-overhead', Math.ceil(reserved) + 'px');
+      }
+      updateGalleryHeight();
+      if ('ResizeObserver' in window) {
+        const gallerySize = new ResizeObserver(updateGalleryHeight);
+        fixedParts.forEach(part => gallerySize.observe(part));
+      }
+      window.addEventListener('resize', updateGalleryHeight, { passive: true });
+
       const thumbImages = thumbnails.map(button => button.firstElementChild);
       const magnifications = thumbnails.map(() => spring(1, 220, 25));
       let pointerX = null;
@@ -1262,41 +1278,33 @@
   const twitchCard = document.getElementById('twitchCard');
   if (twitchCard) {
     const preview = document.getElementById('twitchPreview');
-    const previewImage = document.getElementById('twitchPreviewImage');
     const status = document.querySelector('#twitchStatus span:last-child');
     const modal = document.getElementById('twitchModal');
     const player = document.getElementById('twitchPlayer');
     const chat = document.getElementById('twitchChat');
-    const fallbackImage = previewImage.getAttribute('src');
     const parent = location.hostname;
     const embedSupported = Boolean(parent) &&
       (location.protocol === 'https:' || parent === 'localhost' || parent === '127.0.0.1');
 
-    if (embedSupported) {
+    const loadChat = document.getElementById('twitchChatLoad');
+    if (embedSupported) loadChat.hidden = false;
+    else chat.textContent = 'Чат доступен на Twitch.';
+    loadChat.addEventListener('click', () => {
       const chatURL = new URL('https://www.twitch.tv/embed/' + TWITCH_USER + '/chat');
       chatURL.searchParams.set('parent', parent);
       chatURL.searchParams.set('darkpopout', '');
       const frame = document.createElement('iframe');
       frame.title = 'Чат Twitch ' + TWITCH_USER;
-      frame.loading = 'lazy';
       frame.src = chatURL.href;
-      chat.append(frame);
-    } else {
-      chat.textContent = 'Чат доступен на Twitch.';
-    }
+      chat.replaceChildren(frame);
+      frame.focus({ preventScroll: true });
+    }, { once: true });
 
     function updateStream(state) {
       if (twitchCard.dataset.state === state) return;
       twitchCard.dataset.state = state;
       status.textContent = { live: 'В эфире', offline: 'Сейчас не в эфире', unknown: 'Статус эфира недоступен' }[state];
-      previewImage.src = state === 'live'
-        ? 'https://static-cdn.jtvnw.net/previews-ttv/live_user_' + TWITCH_USER + '-1280x720.jpg?t=' + Date.now()
-        : fallbackImage;
     }
-
-    previewImage.addEventListener('error', () => {
-      if (previewImage.getAttribute('src') !== fallbackImage) previewImage.src = fallbackImage;
-    });
     async function checkTwitch() {
       const endpoint = 'https://decapi.me/twitch/uptime/' + TWITCH_USER;
       for (const url of [endpoint, 'https://api.allorigins.win/raw?url=' + encodeURIComponent(endpoint)]) {

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' https://mc.yandex.ru https://mc.yandex.com https://yastatic.net; connect-src https://mc.yandex.ru https://mc.yandex.com https://yastatic.net; frame-src https://mc.yandex.ru https://mc.yandex.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://mc.yandex.ru https://mc.yandex.com https://yastatic.net; form-action 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Политика обработки персональных данных | TKLCH</title>
 <meta name="description" content="Какие данные обрабатываются при посещении сайта TKLCH и подаче заявки на сервер.">
@@ -18,25 +18,31 @@ p,li{color:#9aa0b8;font-size:15px}
 a{color:#a78bfa;text-decoration:none}
 .back{display:inline-block;margin-bottom:30px;color:#9aa0b8}
 </style>
+<link rel="stylesheet" href="css/cookies.css?v=1">
 </head>
 <body>
 <div class="wrap">
   <a href="/" class="back">← На главную</a>
   <h1>Политика обработки персональных данных</h1>
+  <p>Последнее обновление <time datetime="2026-11-28">28 ноября 2026 года</time>.</p>
   <p>Настоящая политика описывает, какие данные мы собираем на сайте TKLCH и как их используем.</p>
   <h2>1. Какие данные мы собираем</h2>
   <p>Через форму заявки на whitelist вы добровольно передаёте: никнейм в Minecraft, возраст, текст «о себе», источник знакомства с сервером, ник друга (необязательно) и Telegram для уведомления (необязательно). При обращении к сайту или обработчику заявки IP-адрес доступен соответствующему сетевому сервису.</p>
   <h2>2. Зачем мы их собираем</h2>
-  <p>Исключительно для рассмотрения заявки на доступ к игровому серверу и, при вашем согласии, для отправки уведомления об одобрении заявки в Telegram. Данные не используются в рекламных или коммерческих целях.</p>
+  <p>Данные используются для рассмотрения заявок на доступ к игровому серверу, отправки уведомлений об одобрении заявки в Telegram при вашем согласии, обеспечения безопасности сайта и предотвращения спама. При согласии на аналитические cookies мы также анализируем посещаемость и использование сайта, чтобы его улучшать. Данные не используются в рекламных или коммерческих целях.</p>
   <h2>3. Кому передаются данные</h2>
-  <p>Форма отправляет данные обработчику на Cloudflare Workers для рассмотрения администрацией. Для уведомлений и работы с заявками используется Telegram. При вводе никнейма форма запрашивает аватар у MC Heads. Страницы сайта используют Google Fonts, а главная может загружать чат и плеер Twitch.</p>
+  <p>Сайт размещён на GitHub Pages. Форма отправляет данные обработчику на Cloudflare Workers для рассмотрения администрацией. При подаче заявки обработчик передаёт IP-адрес отправителя в административный чат Telegram. Для уведомлений также используется Telegram. При вводе никнейма форма запрашивает аватар у MC Heads. Страницы сайта используют Google Fonts, а главная может загружать чат и плеер Twitch.</p>
   <h2>4. Аналитика</h2>
-  <p>На сайте используется Яндекс.Метрика для статистики посещений и действий на сайте. Вебвизор отключён. Цели передают названия действий без значений полей заявки.</p>
+  <p>Яндекс.Метрика загружается после согласия на аналитические cookies. Вебвизор отключён. Цели передают названия действий без значений полей заявки. Выбор сохраняется в локальном хранилище браузера. Изменить или отозвать его можно через «Настройки cookies». При отказе сайт прекращает аналитику и удаляет доступные ему cookies Метрики. Cookies на сторонних доменах можно удалить через настройки браузера.</p>
+  <p>Подробнее об обработке данных сервисом можно прочитать в <a href="https://yandex.ru/legal/confidential/">политике конфиденциальности Яндекса</a>.</p>
+  <p>Чат и плеер Twitch загружаются только после отдельного действия. Twitch может устанавливать собственные cookies. Просмотр стрима и открытие чата не требуют согласия на Метрику.</p>
   <h2>5. Хранение и удаление</h2>
   <p>Информацию о сроках хранения заявок и технических журналов можно уточнить у администратора проекта.</p>
   <p>Вы можете в любой момент запросить удаление переданных данных, написав администратору проекта в Telegram: <a href="https://t.me/DAILKAT">@DAILKAT</a>.</p>
   <h2>6. Контакты</h2>
   <p>Администратор проекта — <a href="https://t.me/DAILKAT">@DAILKAT</a>. TKLCH — некоммерческий любительский проект.</p>
+  <button type="button" class="cookie-settings" data-cookie-settings hidden>Настройки cookies</button>
 </div>
+<script defer src="js/metrics.js?v=3"></script>
 </body>
 </html>
