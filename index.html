@@ -51,8 +51,8 @@
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Allura&family=Unbounded:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=30">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=37">
 <link rel="stylesheet" href="css/cookies.css?v=1">
 </head>
 <body class="page-home">
@@ -117,7 +117,7 @@
           <span class="polaroid__side polaroid__front" aria-hidden="true">
             <span class="polaroid__photo">
               <span class="polaroid__paper" data-depth=".25"></span>
-              <span class="polaroid__mascot" data-depth=".9">
+              <span class="polaroid__mascot">
                 <img src="assets/dog.jpg" alt="" width="570" height="570" decoding="async">
                 <svg class="polaroid__eyelids" viewBox="0 0 570 570" aria-hidden="true">
                   <path fill="#a29f9f" d="m173 210 17 9-10 18-17-9z"/>
@@ -128,9 +128,12 @@
               <span class="polaroid__glint"></span>
               <span class="polaroid__hello"><svg viewBox="0 0 14 13" width="14" height="13" fill="currentColor"><path d="M2 0h4v2h2V0h4v2h2v5h-2v2h-2v2H8v2H6v-2H4V9H2V7H0V2h2z"/></svg></span>
             </span>
-            <span class="polaroid__caption" data-depth=".9">See you soon <span class="polaroid__caption-heart">♡</span></span>
+            <span class="polaroid__caption">
+              <span class="polaroid__caption-ink">Скоро увидимся <span class="polaroid__caption-heart">♡</span></span>
+              <span class="polaroid__caption-ink polaroid__caption-light" aria-hidden="true">Скоро увидимся <span class="polaroid__caption-heart">♡</span></span>
+            </span>
             <span class="polaroid__flip-icon">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5m-4-2a7.5 7.5 0 0 1 13-3l2 5m-16 0 2 5a7.5 7.5 0 0 0 13-3"/></svg>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="11" height="13" rx="2"/><path d="M10 3h4a6 6 0 0 1 6 6v4m-3-3 3 3 3-3"/></svg>
             </span>
           </span>
           <span class="polaroid__side polaroid__back" aria-hidden="true">
@@ -194,7 +197,7 @@
       <span class="servers__note-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg></span>
       <div>
         <h3 id="seasonNote">Готовимся к новому сезону</h3>
-        <p>Даты открытия и детали пока не объявлены. Следите за новостями в <a class="text-link" href="https://t.me/tklch1" target="_blank" rel="noopener">Telegram стримера</a>.</p>
+        <p>Даты открытия и детали пока не объявлены. Следите за новостями в <a class="text-link" href="https://t.me/tklch1" target="_blank" rel="noopener">Telegram</a>.</p>
       </div>
     </aside>
   </div>
@@ -254,7 +257,7 @@
           <p><strong>100 дней игры.</strong> Столько продлился второй ванильный сезон. Спасибо всем, кто играл!</p>
         </div>
         <div class="history__panel" role="tabpanel" id="historyBreak" aria-labelledby="historyTab3" hidden>
-          <p><strong>Пауза между сезонами.</strong> Набор закрыт. Анонсы выходят в <a class="text-link" href="https://t.me/tklch1" target="_blank" rel="noopener">Telegram стримера</a>.</p>
+          <p><strong>Пауза между сезонами.</strong> Набор закрыт. Анонсы выходят в <a class="text-link" href="https://t.me/tklch1" target="_blank" rel="noopener">Telegram</a>.</p>
         </div>
         <div class="history__panel" role="tabpanel" id="historyNext" aria-labelledby="historyTab4" hidden>
           <p><strong>Два новых мира.</strong> Готовим ванильный и модовый серверы. <a class="text-link" href="#about">О будущих мирах</a></p>
@@ -350,22 +353,6 @@
       </div>
     </div>
     <div class="gallery__thumbs reveal" id="galleryThumbs" role="group" aria-label="Выбор кадра галереи" hidden></div>
-    <aside class="author-contact reveal" aria-labelledby="authorContactTitle">
-      <span class="author-contact__icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 4-4 3 3 4-5 5 5"/></svg>
-      </span>
-      <div class="author-contact__copy">
-        <h3 id="authorContactTitle">Есть скриншоты с сервера или идеи для сайта?</h3>
-        <p>Поделись со мной в Telegram.</p>
-      </div>
-      <div class="magnetic author-contact__action">
-        <a class="author-contact__link" href="https://t.me/yungdv" target="_blank" rel="noopener" data-author-contact>
-          <span class="magnetic__label">@yungdv
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M9 6h9v9"/></svg>
-          </span>
-        </a>
-      </div>
-    </aside>
   </div>
 </section>
 
@@ -405,7 +392,7 @@
       </div>
       <div class="faq__item">
         <button class="faq__q" type="button" aria-expanded="false" aria-controls="faqAnswer7">Где следить за новостями проекта?<span class="faq__ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/><path class="faq__ic-vertical" d="M12 5v14"/></svg></span></button>
-        <div class="faq__a" id="faqAnswer7" inert><div><p>Анонсы открытия и набора будут в <a class="text-link" href="https://t.me/tklch1" target="_blank" rel="noopener">Telegram стримера</a>.</p></div></div>
+        <div class="faq__a" id="faqAnswer7" inert><div><p>Анонсы открытия и набора будут в <a class="text-link" href="https://t.me/tklch1" target="_blank" rel="noopener">Telegram</a>.</p></div></div>
       </div>
     </div>
   </div>
@@ -455,8 +442,18 @@
   <div class="wrap">
     <div class="community__panel reveal">
       <h2 class="head__title" id="communityTitle">Остаёмся на связи</h2>
-      <p class="community__news">Сезоны заканчиваются, сообщество остаётся. Новости о будущих серверах в <a class="text-link" href="https://t.me/tklch1" target="_blank" rel="noopener">Telegram стримера</a>.</p>
+      <p class="community__news">Присылайте скриншоты с сервера и пожелания по сайту через карточку «Скриншоты и идеи».</p>
       <div class="community__grid">
+        <a class="community__link reveal" href="https://t.me/tklch1" target="_blank" rel="noopener">
+          <span class="community__icon community__icon--telegram"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 4-4 16-6-5-3 3v-5l-5-2 18-7ZM8 13l9-6"/></svg></span>
+          <span><strong class="community__roll-frame"><span class="community__roll"><span>Telegram</span><span aria-hidden="true">Telegram</span></span></strong><small>Новости проекта</small></span>
+          <span class="community__arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="community__link reveal" href="https://www.twitch.tv/tklch_" target="_blank" rel="noopener">
+          <span class="community__icon community__icon--twitch"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h17v12l-5 5h-4l-3 2v-2H4zM10 8v5m5-5v5"/></svg></span>
+          <span><strong class="community__roll-frame"><span class="community__roll"><span>Twitch</span><span aria-hidden="true">Twitch</span></span></strong><small>Трансляции tklch_</small></span>
+          <span class="community__arrow" aria-hidden="true">↗</span>
+        </a>
         <a class="community__link reveal" href="https://discord.gg/NDVgkJYTrK" target="_blank" rel="noopener">
           <span class="community__icon community__icon--discord"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.3.5a18 18 0 0 1 4.3 1.4 16.6 16.6 0 0 0-14.8 0A18 18 0 0 1 8.9 3.5L8.6 3a19.8 19.8 0 0 0-4.9 1.4C.5 9 .1 13.6.3 18.1a19.9 19.9 0 0 0 6 3l.8-1.3a13 13 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.8 0l.5.4a13 13 0 0 1-2 1l.8 1.3a19.9 19.9 0 0 0 6-3c.3-5.2-.5-9.8-3.4-13.7ZM8.5 15.3c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Zm7 0c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Z"/></svg></span>
           <span><strong class="community__roll-frame"><span class="community__roll"><span>Discord</span><span aria-hidden="true">Discord</span></span></strong><small>Найти пати и получить помощь</small></span>
@@ -469,7 +466,12 @@
         </a>
         <a class="community__link reveal" href="https://t.me/DAILKAT" target="_blank" rel="noopener">
           <span class="community__icon community__icon--admin"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></svg></span>
-          <span><strong class="community__roll-frame"><span class="community__roll"><span>Админ проекта</span><span aria-hidden="true">Админ проекта</span></span></strong><small>DAILKAT</small></span>
+          <span><strong class="community__roll-frame"><span class="community__roll"><span>Админ проекта</span><span aria-hidden="true">Админ проекта</span></span></strong><small>@DAILKAT</small></span>
+          <span class="community__arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="community__link reveal" href="https://t.me/yungdv" target="_blank" rel="noopener" data-author-contact>
+          <span class="community__icon community__icon--screens"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 4-4 3 3 4-5 5 5"/></svg></span>
+          <span><strong class="community__roll-frame"><span class="community__roll"><span>Скриншоты и идеи</span><span aria-hidden="true">Скриншоты и идеи</span></span></strong><small>@yungdv</small></span>
           <span class="community__arrow" aria-hidden="true">↗</span>
         </a>
       </div>
@@ -538,7 +540,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script defer src="js/metrics.js?v=3"></script>
-<script defer src="js/main.js?v=25"></script>
+<script defer src="js/main.js?v=26"></script>
 
 </body>
 </html>

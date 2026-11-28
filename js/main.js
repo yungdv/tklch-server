@@ -443,7 +443,7 @@
 
   // The button and its label use separate springs, as in DesignBookmark's Magnetic Button.
   document.querySelectorAll('.magnetic').forEach(field => {
-    const button = field.querySelector('.mc-btn, .nav__status, .author-contact__link');
+    const button = field.querySelector('.mc-btn, .nav__status');
     const label = button?.querySelector('.magnetic__label');
     if (!label) return;
     const x = spring(0, 170, 24);
@@ -867,22 +867,6 @@
     if (galleryThumbs) {
       galleryThumbs.append(...thumbnails);
       galleryThumbs.hidden = false;
-
-      const fixedParts = Array.from(gallery.querySelectorAll('.gallery__head, .history, .gallery__thumbs, .author-contact'));
-      function updateGalleryHeight() {
-        const top = parseFloat(getComputedStyle(gallery).paddingTop);
-        const reserved = fixedParts.reduce((height, part) => {
-          const style = getComputedStyle(part);
-          return height + part.offsetHeight + parseFloat(style.marginTop) + parseFloat(style.marginBottom);
-        }, top + 14);
-        gallery.style.setProperty('--gallery-overhead', Math.ceil(reserved) + 'px');
-      }
-      updateGalleryHeight();
-      if ('ResizeObserver' in window) {
-        const gallerySize = new ResizeObserver(updateGalleryHeight);
-        fixedParts.forEach(part => gallerySize.observe(part));
-      }
-      window.addEventListener('resize', updateGalleryHeight, { passive: true });
 
       const thumbImages = thumbnails.map(button => button.firstElementChild);
       const magnifications = thumbnails.map(() => spring(1, 220, 25));
